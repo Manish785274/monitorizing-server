@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitorizing - Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .idle {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .active-back {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        #refresh-info {
+            margin-bottom: 10px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 Monitorizing - Admin Dashboard</h1>
+    <p id="refresh-info">Har 5 second maa auto-refresh huncha...</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Samay</th>
+                <th>Staff ko Naam</th>
+                <th>Activity</th>
+            </tr>
+        </thead>
+        <tbody id="log-table-body">
+        </tbody>
+    </table>
+
+    <script>
+        async function loadLogs() {
+            const response = await fetch('/logs');
+            const logs = await response.json();
+            const tbody = document.getElementById('log-table-body');
+            tbody.innerHTML = '';
+
+            logs.forEach(log => {
+                const row = document.createElement('tr');
+
+                let messageClass = '';
+                if (log.message.includes('idle')) {
+                    messageClass = 'idle';
+                } else if (log.message.includes('firta active')) {
+                    messageClass = 'active-back';
+                }
+
+                row.innerHTML = `
+                    <td>${log.time}</td>
+                    <td>${log.staff_name}</td>
+                    <td class="${messageClass}">${log.message}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        loadLogs();
+        setInterval(loadLogs, 5000);
+    </script>
+</body>
+</html>
